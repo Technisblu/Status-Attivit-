@@ -9,105 +9,105 @@ sap.ui.define([
     return Controller.extend("statoattivita.controller.StatoGenerale", {
 
         onInit() {
-            this._showBusyIndicator();
-
             this._selectedGroup = "FI";
 
-            this.getView().setModel(new JSONModel({ showFields: false }), "UI");
+            this.getView().setModel(new JSONModel({
+                showFields: false,
+                showRemoveFilterButton: false,
+                busy: false,
+                filterButtonIcon: "sap-icon://filter",
+                filterButtonText: "Filtra",
+                filterButtonType: "Transparent"
+            }), "UI");
 
             this.sServiceUrl = this.getOwnerComponent().getManifestEntry("/sap.app/dataSources/statoServ/uri");
             if (this.sServiceUrl.endsWith("/")) {
                 this.sServiceUrl = this.sServiceUrl.slice(0, -1);
             }
 
-            Promise.all([
-                this.onLoadPersonaSet(this._selectedGroup),
-                this.loadTable(this._selectedGroup)
-            ]).finally(() => {
-                this._hideBusyIndicator();
-                this.byId("idBottoneRimuoviFiltri")?.setVisible(false);
-            });
+            this._loadData(this._selectedGroup);
         },
 
-        // Carica lista persone (Nome+Cognome)
-        onLoadPersonaSet(sGruppo) {
-            const sUri = `${this.sServiceUrl}/ZLIST_GRUPPOSet?$filter=gruppo eq '${sGruppo}'`;
-
-            return axios.get(sUri)
-                .then(response => {
-                    const results = response.data?.d?.results || [];
-
-                    const unique = [];
-                    const filteredResults = results.filter(item => {
-                        const key = `${item.nome} ${item.cognome}`;
-                        if (!unique.includes(key)) {
-                            unique.push(key);
-                            return true;
-                        }
-                        return false;
-                    }).map(item => ({
-                        key: `${item.nome}|${item.cognome}`,
-                        display: `${item.nome} ${item.cognome}`
-                    }));
-
-                    this.getView().setModel(new JSONModel({ results: filteredResults }), "personaDataModel");
-
-                    if (!filteredResults.length) {
-                        MessageToast.show("Nessun dato trovato per i filtri persona.");
-                    }
-                })
-                .catch(error => {
-                    console.error("Errore Caricamento dati filtro persona", error);
-                });
+        /**
+         * Helper per mostrare/nascondere FilterBar e aggiornare pulsante
+         */
+        _toggleFilterBarState(bShow) {
+            const oUIModel = this.getView().getModel("UI");
+            oUIModel.setProperty("/showFields", bShow);
+            oUIModel.setProperty("/filterButtonIcon", bShow ? "sap-icon://hide" : "sap-icon://filter");
+            oUIModel.setProperty("/filterButtonText", bShow ? "Nascondi Filtri" : "Filtra");
+            oUIModel.setProperty("/filterButtonType", bShow ? "Emphasized" : "Transparent");
         },
 
-        loadTable(sGruppo) {
-            const sUri = `${this.sServiceUrl}/ZLIST_GRUPPOSet?$filter=gruppo eq '${sGruppo}'`;
+        /**
+         * Carica dati principali e FilterBar
+         */
+        _loadData(sGruppo) {
+            this._setBusy(true);
 
-            return axios.get(sUri)
-                .then(response => {
-                    const results = response.data?.d?.results || [];
-
-                    results.sort((a, b) => {
-                        if (a.idle === "X" && b.idle !== "X") return -1;
-                        if (a.idle !== "X" && b.idle === "X") return 1;
-                        return 0;
-                    });
-
+            this._fetchData(sGruppo)
+                .then(results => {
                     this._originalTableData = { results };
 
+                    // Aggiorna la FilterBar persona
+                    this._setPersonaModel(results);
+
+                    // Aggiorna la tabella principale
                     this.getView().setModel(new JSONModel({ results }), "ListaGruppo");
 
                     if (!results.length) {
                         MessageToast.show("Nessun dato trovato per i filtri specificati.");
                     }
                 })
-                .catch(error => {
-                    console.error("Errore Caricamento dati Stato Gruppo", error);
+                .catch(error => console.error("Errore caricamento dati", error))
+                .finally(() => {
+                    this._setBusy(false);
+                    this.getView().getModel("UI").setProperty("/showRemoveFilterButton", false);
                 });
         },
 
-        onTableSwitch(oEvent) {
-            this._showBusyIndicator();
-
-            const selectedKey = oEvent.getParameter("item").getKey();
-            this._selectedGroup = selectedKey;
-
-            this._resetFilters();
-
-            Promise.all([
-                this.onLoadPersonaSet(selectedKey),
-                this.loadTable(selectedKey)
-            ]).finally(() => {
-                this._hideBusyIndicator();
-            });
+        /**
+         * Metodo generico per fetch dati
+         */
+        _fetchData(sGruppo) {
+            const sUri = `${this.sServiceUrl}/ZLIST_GRUPPOSet?$filter=gruppo eq '${sGruppo}'`;
+            return axios.get(sUri)
+                .then(response => response.data?.d?.results || []);
         },
 
+        /**
+         * Popola il modello della FilterBar persona (senza eliminazione duplicati)
+         */
+        _setPersonaModel(results) {
+            const filteredResults = results.map(item => ({
+                key: `${item.nome}|${item.cognome}`,
+                display: `${item.nome} ${item.cognome}`
+            }));
+
+            this.getView().setModel(new JSONModel({ results: filteredResults }), "personaDataModel");
+
+            if (!filteredResults.length) {
+                MessageToast.show("Nessun dato trovato per i filtri persona.");
+            }
+        },
+
+        /**
+         * Switch tra gruppi
+         */
+        onTableSwitch(oEvent) {
+            const selectedKey = oEvent.getParameter("item").getKey();
+            this._selectedGroup = selectedKey;
+            this._resetFilters();
+            this._loadData(selectedKey);
+        },
+
+        /**
+         * Applica i filtri selezionati
+         */
         _applyFilters() {
             if (!this._originalTableData) return;
 
             const aSelected = this.byId("personaSelect")?.getSelectedKeys() || [];
-
             let aFiltered = this._originalTableData.results;
 
             if (aSelected.length > 0) {
@@ -118,8 +118,7 @@ sap.ui.define([
             }
 
             this.getView().setModel(new JSONModel({ results: aFiltered }), "ListaGruppo");
-
-            this.byId("idBottoneRimuoviFiltri")?.setVisible(aSelected.length > 0);
+            this.getView().getModel("UI").setProperty("/showRemoveFilterButton", aSelected.length > 0);
         },
 
         onPersonaFilterChange() {
@@ -128,47 +127,27 @@ sap.ui.define([
 
         onClearFilter() {
             this._resetFilters();
-
             if (this._originalTableData) {
                 this.getView().setModel(new JSONModel({ results: this._originalTableData.results }), "ListaGruppo");
             }
-
             MessageToast.show("Filtri rimossi con successo");
         },
 
         _resetFilters() {
             this.byId("personaSelect")?.removeAllSelectedItems();
-            this.byId("idBottoneRimuoviFiltri")?.setVisible(false);
+            this.getView().getModel("UI").setProperty("/showRemoveFilterButton", false);
         },
 
         onToggleFilterBar() {
-            const oUIModel = this.getView().getModel("UI");
-            const bCurrent = oUIModel.getProperty("/showFields");
-            const bNewState = !bCurrent;
-
-            oUIModel.setProperty("/showFields", bNewState);
-
-            const oButton = this.byId("idBottoneFiltri");
-            if (oButton) {
-                oButton.setText(bNewState ? "Nascondi Filtri" : "Filtra");
-                oButton.setIcon(bNewState ? "sap-icon://hide" : "sap-icon://filter");
-                oButton.setType(bNewState ? "Emphasized" : "Transparent");
-            }
+            const bShow = !this.getView().getModel("UI").getProperty("/showFields");
+            this._toggleFilterBarState(bShow);
         },
 
         onRefreshTable() {
-            this._showBusyIndicator();
-
-            const selectedGroup = this._selectedGroup || "FI";
-
-            Promise.all([
-                this.onLoadPersonaSet(selectedGroup),
-                this.loadTable(selectedGroup)
-            ]).then(() => {
-                this._applyFilters();
-            }).finally(() => {
-                this._hideBusyIndicator();
-            });
+            this._resetFilters();
+            this._toggleFilterBarState(false);
+            this._loadData(this._selectedGroup || "FI");
+            this._applyFilters();
         },
 
         onShowDetail(oEvent) {
@@ -178,25 +157,20 @@ sap.ui.define([
                 MessageToast.show("Dettaglio non disponibile");
                 return;
             }
-
             const oData = oContext.getObject();
-
             this.getOwnerComponent().getRouter().navTo("StatoPersona", {
                 email: encodeURIComponent(oData.email || ""),
                 nome: encodeURIComponent(oData.nome || ""),
                 cognome: encodeURIComponent(oData.cognome || ""),
-                num_pic: encodeURIComponent(oData.num_pic || ""), 
+                num_pic: encodeURIComponent(oData.num_pic || ""),
                 num_wait: encodeURIComponent(oData.num_wait || ""),
                 num_wip: encodeURIComponent(oData.num_wip || "")
             });
         },
 
-        _showBusyIndicator() {
-            BusyIndicator.show(0);
-        },
-
-        _hideBusyIndicator() {
-            BusyIndicator.hide();
+        _setBusy(bFlag) {
+            this.getView().getModel("UI").setProperty("/busy", bFlag);
         }
+
     });
 });

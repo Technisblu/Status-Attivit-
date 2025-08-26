@@ -11,6 +11,12 @@ sap.ui.define([], function () {
             const day = sDate.substring(6, 8);
 
             return `${day}/${month}/${year}`;
-        }
+        },
+        formatFullName: function(nome, cognome) {
+            if (!nome && !cognome) {
+                return "";
+            }
+            return (nome || "") + " " + (cognome || "");
+        },
     };
 });

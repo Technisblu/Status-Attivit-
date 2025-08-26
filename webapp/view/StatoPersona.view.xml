@@ -17,7 +17,7 @@
                 <FlexBox direction="Column" fitContainer="true" alignItems="Stretch">
 
                     <!-- Toolbar -->
-                    <Toolbar>
+                    <OverflowToolbar>
                         <Text id="idAttivitaInfo" text="{UI>/attivitaInfo}" />
 
                         <ToolbarSpacer />
@@ -50,7 +50,7 @@
                             type="Transparent"  
                             press="onRefreshTable" 
                             tooltip="Aggiorna Tabella" />
-                    </Toolbar>
+                    </OverflowToolbar>
 
                     <!-- FilterBar -->
                     <fb:FilterBar id="filterBarPersona"
