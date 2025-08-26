@@ -1,0 +1,124 @@
+<mvc:View controllerName="statoattivita.controller.StatoPersona" 
+    xmlns="sap.m"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:fb="sap.ui.comp.filterbar"
+    width="100%">
+
+    <Page id="StatoPersona" title="{NomePersona>/NomePersona}">
+        <content>
+
+            <HBox width="100%" justifyContent="Start">
+                <BusyIndicator size="30rem" id="pageBusyIndicatorP" visible="false" />
+            </HBox>
+
+            <l:VerticalLayout width="100%" class="gridWrapper">
+                <FlexBox direction="Column" fitContainer="true" alignItems="Stretch">
+
+                    <!-- Toolbar -->
+                    <Toolbar>
+                        <Text id="idAttivitaInfo" text="{UI>/attivitaInfo}" />
+
+                        <ToolbarSpacer />
+
+                        <Button id="ButtonTicketChiusi"
+                            icon="sap-icon://show"
+                            text="Mostra ID Chiusi"
+                            type="Transparent"
+                            press="OnToggleIDChiusi"
+                            tooltip="Mostra o nascondi ID Chiusi" />
+                        
+
+                        <Button id="idBottoneFiltriP"
+                            icon="sap-icon://filter"
+                            text="Filtra"
+                            type="Transparent"
+                            press="onToggleFilterBar"
+                            tooltip="Mostra o nascondi i filtri" />
+
+                        <Button id="idBottoneRimuoviFiltriP"
+                            icon="sap-icon://clear-filter"
+                            text="Rimuovi Filtri"
+                            type="Transparent"
+                            press="onClearFilter"
+                            tooltip="Rimuovi Filtri"
+                            visible="false" />
+
+                        <Button icon="sap-icon://refresh" 
+                            text="Aggiorna"
+                            type="Transparent"  
+                            press="onRefreshTable" 
+                            tooltip="Aggiorna Tabella" />
+                    </Toolbar>
+
+                    <!-- FilterBar -->
+                    <fb:FilterBar id="filterBarPersona"
+                        visible="{UI>/showFields}"
+                        useToolbar="false"
+                        showGoOnFB="false"
+                        showFilterConfiguration="false">
+
+                        <fb:filterGroupItems>
+                            <fb:FilterGroupItem groupName="G1" name="cliente" label="Cliente" visibleInFilterBar="true">
+                                <fb:control>
+                                    <MultiComboBox id="nomeSelectPersona"
+                                        width="30%"
+                                        items="{filtroData>/results}"
+                                        selectionChange=".onFilterChange">
+                                        <core:Item key="{filtroData>cliente}" text="{filtroData>cliente}" />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                        </fb:filterGroupItems>
+                    </fb:FilterBar>
+
+                    <!-- Tabella principale -->
+                    <ScrollContainer height="100%" vertical="true" horizontal="false" width="100%">
+                        <VBox width="100%" class="no-padding">
+                            <Table
+                                id="TabellaDetPersona"
+                                width="100%"
+                                visible="true"
+                                mode="None"
+                                alternateRowColors="true"
+                                autoPopinMode="true"
+                                contextualWidth="Auto"
+                                growing="true"
+                                growingScrollToLoad="true"
+                                items="{path: 'DettaglioPersona>/results'}"
+                                updateFinished="onTableUpdateFinished">
+
+                                <columns>
+                                    <Column><Text text="Cliente" /></Column>
+                                    <Column><Text text="Numero Ticket" /></Column>
+                                    <Column><Text text="Oggetto" /></Column>                                 
+                                    <Column><Text text="Stato" /></Column>
+                                    <Column><Text text="Data Aggiornamento" /></Column>
+                                    <Column><Text text="Azione" /></Column>
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem>
+                                        <cells>
+                                         <Text text="{DettaglioPersona>cliente}" />
+                                         <Text text="{DettaglioPersona>ticket}" />
+                                         <Text text="{DettaglioPersona>oggetto}" />
+                                         <Text text="{DettaglioPersona>stato}" />
+                                            <Text text="{ path: 'DettaglioPersona>data_aggiornamento', formatter: '.formatter.formatDate' }" />
+                                            <Button 
+                                                icon="sap-icon://display" 
+                                                press="onShowDetail" 
+                                                type="Emphasized" 
+                                                tooltip="Mostra dettaglio Ticket" />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </VBox>
+                    </ScrollContainer>
+                </FlexBox>
+            </l:VerticalLayout>
+        </content>
+    </Page>
+</mvc:View>

@@ -1,0 +1,121 @@
+<mvc:View controllerName="statoattivita.controller.StatoGenerale" 
+    xmlns="sap.m"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:fb="sap.ui.comp.filterbar"
+    width="100%">
+
+    <Page id="page" title="Stato Gruppo">
+        <content>
+            <HBox width="100%" justifyContent="Start">
+                <BusyIndicator size="30rem" id="pageBusyIndicator" visible="false" />
+            </HBox>
+
+            <l:VerticalLayout width="100%" class="gridWrapper">
+                <FlexBox direction="Column" fitContainer="true" alignItems="Stretch">
+
+                    <!-- Toolbar con SegmentButton e Azioni -->
+                    <Toolbar>
+                        <SegmentedButton selectionChange="onTableSwitch" selectedKey="FI">
+                            <items>
+                                <SegmentedButtonItem key="FI" text="Gruppo FI" />
+                                <SegmentedButtonItem key="CO" text="Gruppo CO" />
+                                <SegmentedButtonItem key="MM/SD" text="Gruppo MM/SD" />
+                                <SegmentedButtonItem key="TECHN" text="Gruppo TECHN" />
+                            </items>
+                        </SegmentedButton>
+
+                        <ToolbarSpacer />
+
+                        <Button id="idBottoneFiltri"
+                            icon="sap-icon://filter"
+                            text="Filtra"
+                            type="Transparent"
+                            press="onToggleFilterBar"
+                            tooltip="Mostra o nascondi i filtri" />
+
+                        <Button id="idBottoneRimuoviFiltri"
+                            icon="sap-icon://clear-filter"
+                            text="Rimuovi Filtri"
+                            type="Transparent"
+                            press="onClearFilter"
+                            tooltip="Rimuovi Filtri"
+                            visible="false" />
+
+                        <Button icon="sap-icon://refresh" 
+                            text="Aggiorna"
+                            type="Transparent"  
+                            press="onRefreshTable" 
+                            tooltip="Aggiorna Tabella" />
+                    </Toolbar>
+
+                    <!-- FilterBar -->
+                    <fb:FilterBar id="filterBarStoricoClient"
+                        visible="{UI>/showFields}"
+                        persistencyKey="myPersKey"
+                        useToolbar="false"
+                        showGoOnFB="false"
+                        showFilterConfiguration="false">
+                        
+                        <fb:filterGroupItems>
+                            <fb:FilterGroupItem groupName="G1" visibleInFilterBar="true"
+                                hiddenFilter="false" visible="true" name="Risorsa" label="Risorsa" >
+                                <fb:control>
+                                    <MultiComboBox id="personaSelect" width="40%" 
+                                        items="{personaDataModel>/results}" 
+                                        selectionChange=".onPersonaFilterChange" >
+                                        <core:Item key="{personaDataModel>key}" text="{personaDataModel>display}" />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                        </fb:filterGroupItems>
+                    </fb:FilterBar>
+
+                    <!-- Tabella principale -->
+                    <ScrollContainer height="100%" vertical="true" horizontal="false" width="100%">
+                        <VBox width="100%" class="no-padding">
+                            <Table
+                                id="tabellaGruppo"
+                                width="100%"
+                                visible="true"
+                                mode="None"
+                                alternateRowColors="true"
+                                autoPopinMode="true"
+                                contextualWidth="Auto"
+                                growing="true"
+                                growingScrollToLoad="true"
+                                items="{path: 'ListaGruppo>/results'}"
+                                updateFinished="onTableUpdateFinished"
+                                noDataText="Nessun risultato disponibile">
+
+                                <columns>
+                                    <Column hAlign="Begin" ><Text text="Risorsa" /></Column>
+                                    <Column hAlign="Center"><Text text="In lavorazione" /></Column>
+                                    <Column hAlign="Center"><Text text="Attività in WAIT" /></Column>
+                                    <Column hAlign="Center"><Text text="Attività da prendere in carico" /></Column>
+                                    <Column hAlign="Center"><Text text="Stato IDLE" /></Column>
+                                    <Column hAlign="Center"><Text text="Dettaglio"/></Column>
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem>
+                                        <cells>
+                                            <Text text="{= ${ListaGruppo>nome} + ' ' + ${ListaGruppo>cognome} }" />
+                                            <Text text="{ListaGruppo>num_wip}" />
+                                            <Text text="{ListaGruppo>num_wait}"  />
+                                            <Text text="{ListaGruppo>num_pic}" />
+                                            <core:Icon src="sap-icon://high-priority" visible="{= ${ListaGruppo>idle} === 'X' }" color="Negative" />
+                                            <Button icon="sap-icon://navigation-right-arrow" press="onShowDetail" type="Emphasized" tooltip="Mostra dettaglio attività" 
+                                              visible="{= Number(${ListaGruppo>num_wip}) !== 0 || Number(${ListaGruppo>num_wait}) !== 0 || Number(${ListaGruppo>num_pic}) !== 0 }"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </VBox>
+                    </ScrollContainer>
+                </FlexBox>
+            </l:VerticalLayout>
+        </content>
+    </Page>
+</mvc:View>

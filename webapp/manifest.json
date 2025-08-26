@@ -1,0 +1,154 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "statoattivita",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "0.0.1"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/generator-fiori:basic",
+      "version": "1.18.3",
+      "toolsId": "403fbafb-98a4-474b-8bd0-225b4d3e293e"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/sap/opu/odata/sap/ZSYNTRA_SRV/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/mainService/metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "statoServ": {
+        "uri": "/sap/opu/odata/sap/ZSYNTRA_STATO_SRV/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/mainService/metadataStato.xml",
+          "odataVersion": "2.0"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "statoattivita-display": {
+          "semanticObject": "statoattivita",
+          "action": "display",
+          "title": "{{statoattivita-display.flpTitle}}",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "fullWidth": true,
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": false,
+    "dependencies": {
+      "minUI5Version": "1.138.1",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "statoattivita.i18n.i18n"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {}
+      },
+      "statoModel": {
+        "dataSource": "statoServ",
+        "settings": {}
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ],
+      "js": [
+  {
+    "uri": "utils/axios.min.js"
+  }
+]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "controlAggregation": "pages",
+        "controlId": "app",
+        "transition": "slide",
+        "type": "View",
+        "viewType": "XML",
+        "path": "statoattivita.view",
+        "async": true,
+        "viewPath": "statoattivita.view"
+      },
+      "routes": [
+        {
+          "name": "RouteStatoGenerale",
+          "pattern": ":?query:",
+          "target": [
+            "TargetStatoGenerale"
+          ]
+        },
+        {
+          "pattern": "statoPersona/{email}/{nome}/{cognome}/{num_wip}/{num_wait}/{num_pic}",
+          "name": "StatoPersona",
+          "target": "StatoPersona"
+        }
+      ],
+      "targets": {
+        "TargetStatoGenerale": {
+          "id": "StatoGenerale",
+          "name": "StatoGenerale"
+        },
+        "StatoPersona": {
+          "viewName": "StatoPersona"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "statoattivita.view.App",
+      "type": "XML",
+      "id": "App",
+      "async": true
+    }
+  }
+}

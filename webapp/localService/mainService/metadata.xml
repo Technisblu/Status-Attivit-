@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:sap="http://www.sap.com/Protocols/SAPData">
+    <edmx:DataServices m:DataServiceVersion="2.0">
+        <Schema Namespace="ZSYNTRA_SRV" xml:lang="it" sap:schema-version="1" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+            <EntityType Name="ZSTATUS_CLI" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="IDstato"/>
+                </Key>
+                <Property Name="IDstato" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="ID Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="stato" Type="Edm.String" MaxLength="25" sap:label="Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="email" Type="Edm.String" MaxLength="50" sap:label="Email Richiedente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZURG_CLI" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="IDurgenza"/>
+                </Key>
+                <Property Name="IDurgenza" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="ID Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="urgenza" Type="Edm.String" MaxLength="10" sap:label="Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZATTACH" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="ticket"/>
+                    <PropertyRef Name="id_mail"/>
+                </Key>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="id_mail" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="ID Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="nome_file" Type="Edm.String" MaxLength="140" sap:label="Nome file fattura" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="estensione_file" Type="Edm.String" MaxLength="20" sap:label="Estensione File" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="bin_file" Type="Edm.String" sap:label="Bin File" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="ZUPDATE_MAIL" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="ticket"/>
+                    <PropertyRef Name="id_mail"/>
+                </Key>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="id_mail" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="ID Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="data_ricezione" Type="Edm.String" MaxLength="10" sap:label="Data Ricezione" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ora_ricezione" Type="Edm.String" MaxLength="8" sap:label="Ora Ricezione" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="mittente" Type="Edm.String" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="testoMail" Type="Edm.String" MaxLength="2147483" sap:label="Testo Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="allegati" Type="Edm.String" MaxLength="1" sap:label="Allegati" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="cliente" Type="Edm.String" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="usermail" Type="Edm.String" MaxLength="1" sap:label="Notifica Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="cc" Type="Edm.String" MaxLength="200" sap:label="CC Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="destinatario" Type="Edm.String" MaxLength="50" sap:label="Desrinatario" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZLOGIN" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Mandt"/>
+                    <PropertyRef Name="Cliente"/>
+                    <PropertyRef Name="Email"/>
+                </Key>
+                <Property Name="Mandt" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Mandante" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Cliente" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Email" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="Password" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Password" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="Cognome" Type="Edm.String" MaxLength="50" sap:label="Cognome" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Nome" Type="Edm.String" MaxLength="50" sap:label="Nome" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Livello1" Type="Edm.String" MaxLength="1" sap:label="Auth Liv1 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Livello2" Type="Edm.String" MaxLength="5" sap:label="Auth Liv2 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Livello3" Type="Edm.String" MaxLength="1" sap:label="Auth Liv3 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="ZCATEGORIA" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="IDcategoria"/>
+                </Key>
+                <Property Name="IDcategoria" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="ID Categoria" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="categoria" Type="Edm.String" MaxLength="10" sap:label="ID Categoria" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZTKT_LIST_TBLU" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="cliente"/>
+                    <PropertyRef Name="ticket"/>
+                </Key>
+                <Property Name="cliente" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="oggetto" Type="Edm.String" MaxLength="200" sap:label="Oggetto" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDstato" Type="Edm.String" MaxLength="4" sap:label="ID Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="stato" Type="Edm.String" MaxLength="25" sap:label="Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDurgenza" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="IDUrgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="urgenza" Type="Edm.String" MaxLength="10" sap:label="Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="data_apertura" Type="Edm.String" MaxLength="10" sap:label="Data Apertura" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="data_chiusura" Type="Edm.String" MaxLength="10" sap:label="Data Chiusura" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="email" Type="Edm.String" MaxLength="50" sap:label="Email Richiedente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="richiedente" Type="Edm.String" MaxLength="100" sap:label="Nome Richiedente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDcategoria" Type="Edm.String" MaxLength="4" sap:label="ID Categoria" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="categoria" Type="Edm.String" MaxLength="10" sap:label="Categoria" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZTKT_LIST_AMS" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="cliente"/>
+                    <PropertyRef Name="ticket"/>
+                </Key>
+                <Property Name="cliente" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="rif_tkt" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Riferimento" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="oggetto" Type="Edm.String" MaxLength="200" sap:label="Oggetto" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="cc" Type="Edm.String" MaxLength="200" sap:label="CC Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDstato" Type="Edm.String" MaxLength="4" sap:label="ID Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="stato" Type="Edm.String" MaxLength="25" sap:label="Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDurgenza" Type="Edm.String" MaxLength="1" sap:label="IDUrgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="urgenza" Type="Edm.String" MaxLength="10" sap:label="Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ID_blocco" Type="Edm.String" MaxLength="1" sap:label="ID Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="blocco" Type="Edm.String" MaxLength="15" sap:label="Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="data_apertura" Type="Edm.String" MaxLength="10" sap:label="Data Apertura" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="data_chiusura" Type="Edm.String" MaxLength="10" sap:label="Data Chiusura" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="email_rich" Type="Edm.String" MaxLength="50" sap:label="Email Richiedente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="richiedente" Type="Edm.String" MaxLength="100" sap:label="Nome Richiedente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="email" Type="Edm.String" MaxLength="50" sap:label="owner" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="gruppo" Type="Edm.String" MaxLength="5" sap:label="Gruppo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="livello1" Type="Edm.String" MaxLength="1" sap:label="Auth Liv1 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="livello2" Type="Edm.String" MaxLength="5" sap:label="Auth Liv2 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="livello3" Type="Edm.String" MaxLength="1" sap:label="Auth Liv3 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams1" Type="Edm.String" MaxLength="50" sap:label="Owner Liv1 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams1Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv1 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams2" Type="Edm.String" MaxLength="50" sap:label="Owner Liv2 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams2Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv2 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams3" Type="Edm.String" MaxLength="50" sap:label="Owner Liv3 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams3Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv3 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="attività" Type="Edm.String" MaxLength="50" sap:label="Tipo Attività" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZCLIENTI" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Cliente"/>
+                </Key>
+                <Property Name="Cliente" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="ZTKT_DETAIL_AMS" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="cliente"/>
+                    <PropertyRef Name="ticket"/>
+                </Key>
+                <Property Name="cliente" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ambito" Type="Edm.String" MaxLength="5" sap:label="Ambito" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDstato" Type="Edm.String" MaxLength="4" sap:label="ID Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="stato" Type="Edm.String" MaxLength="25" sap:label="Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="gruppo" Type="Edm.String" MaxLength="5" sap:label="Gruppo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDurgenza" Type="Edm.String" MaxLength="1" sap:label="IDUrgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="urgenza" Type="Edm.String" MaxLength="10" sap:label="Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ID_blocco" Type="Edm.String" MaxLength="1" sap:label="ID Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="blocco" Type="Edm.String" MaxLength="15" sap:label="Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDattività" Type="Edm.String" MaxLength="10" sap:label="ID Attività" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="attività" Type="Edm.String" MaxLength="50" sap:label="Attività" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDcategoria" Type="Edm.String" MaxLength="4" sap:label="ID Categoria" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="categoria" Type="Edm.String" MaxLength="10" sap:label="Categoria" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams1" Type="Edm.String" MaxLength="50" sap:label="Owner Liv1 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams1Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv1 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams2" Type="Edm.String" MaxLength="50" sap:label="Owner Liv2 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams2Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv2 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams3" Type="Edm.String" MaxLength="50" sap:label="Owner Liv3 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams3Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv3 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="SLA" Type="Edm.String" MaxLength="10" sap:label="SLA" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="email" Type="Edm.String" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="testoMail" Type="Edm.String" MaxLength="2147483" sap:label="Testo Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="cc" Type="Edm.String" MaxLength="200" sap:label="CC Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="id_mail" Type="Edm.String" MaxLength="10" sap:label="ID Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="allegati" Type="Edm.String" MaxLength="1" sap:label="Allegati" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="ZTIPO_ATT" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="IDtipoAtt"/>
+                </Key>
+                <Property Name="IDtipoAtt" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Tipo Attività" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="tipoAtt" Type="Edm.String" MaxLength="50" sap:label="Descrizione Tipo Att" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZGRUPPO" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="gruppo"/>
+                </Key>
+                <Property Name="gruppo" Type="Edm.String" Nullable="false" MaxLength="5" sap:label="Gruppo AMS" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZAMBITO" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="ambito"/>
+                </Key>
+                <Property Name="ambito" Type="Edm.String" Nullable="false" MaxLength="5" sap:label="Gruppo AMS" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZCONSULENTE" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Email"/>
+                </Key>
+                <Property Name="Email" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="consulente" Type="Edm.String" MaxLength="100" sap:label="Nome Richiedente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="gruppo" Type="Edm.String" MaxLength="5" sap:label="Gruppo AMS" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="livello3" Type="Edm.String" MaxLength="1" sap:label="Liv3 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZRESET_PASSWORD" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Email"/>
+                </Key>
+                <Property Name="Email" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="Password" Type="Edm.String" MaxLength="25" sap:label="Password" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="OK" Type="Edm.String" MaxLength="1" sap:label="OK" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZBLOCCO" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="ID_blocco"/>
+                </Key>
+                <Property Name="ID_blocco" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="ID Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="blocco" Type="Edm.String" MaxLength="15" sap:label="Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZEVO_DETAIL_AMS" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="cliente"/>
+                    <PropertyRef Name="ticket"/>
+                </Key>
+                <Property Name="cliente" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="rif_tkt" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Riferimento" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDstato" Type="Edm.String" MaxLength="4" sap:label="ID Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="stato" Type="Edm.String" MaxLength="25" sap:label="Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="gruppo" Type="Edm.String" MaxLength="5" sap:label="Gruppo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="email" Type="Edm.String" MaxLength="50" sap:label="owner" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams2" Type="Edm.String" MaxLength="50" sap:label="Owner Liv2 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams2Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv2 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams3" Type="Edm.String" MaxLength="50" sap:label="Owner Liv3 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams3Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv3 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZEVO_LIST_AMS" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="cliente"/>
+                    <PropertyRef Name="ticket"/>
+                </Key>
+                <Property Name="cliente" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="rif_tkt" Type="Edm.String" MaxLength="20" sap:label="Riferimento" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="oggetto" Type="Edm.String" MaxLength="200" sap:label="Oggetto" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDstato" Type="Edm.String" MaxLength="4" sap:label="ID Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="stato" Type="Edm.String" MaxLength="25" sap:label="Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="data_apertura" Type="Edm.String" MaxLength="10" sap:label="Data Apertura" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="data_chiusura" Type="Edm.String" MaxLength="10" sap:label="Data Chiusura" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="gruppo" Type="Edm.String" MaxLength="5" sap:label="Gruppo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams2" Type="Edm.String" MaxLength="50" sap:label="Owner Liv2 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams2Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv2 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams3" Type="Edm.String" MaxLength="50" sap:label="Owner Liv3 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="email" Type="Edm.String" MaxLength="50" sap:label="owner" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams3Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv3 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZMAIL_EVO" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="cliente"/>
+                    <PropertyRef Name="ticket"/>
+                    <PropertyRef Name="id_mail"/>
+                </Key>
+                <Property Name="cliente" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="id_mail" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="ID Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDstato" Type="Edm.String" MaxLength="4" sap:label="ID Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="stato" Type="Edm.String" MaxLength="25" sap:label="Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="gruppo" Type="Edm.String" MaxLength="5" sap:label="Gruppo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="data_ricezione" Type="Edm.String" MaxLength="10" sap:label="Data Ricezione" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ora_ricezione" Type="Edm.String" MaxLength="8" sap:label="Ora Ricezione" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="mittente" Type="Edm.String" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ams2" Type="Edm.String" MaxLength="50" sap:label="Owner Liv2 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams2Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv2 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams3" Type="Edm.String" MaxLength="50" sap:label="Owner Liv3 Syntra" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ams3Nominativo" Type="Edm.String" MaxLength="100" sap:label="Owner Liv3 Nominativo" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="email" Type="Edm.String" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="testoMail" Type="Edm.String" MaxLength="2147483" sap:label="Testo Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZLOGIN_CLI" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Cliente"/>
+                    <PropertyRef Name="Email"/>
+                </Key>
+                <Property Name="Cliente" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Email" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="Password" Type="Edm.String" MaxLength="25" sap:label="Password" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="Cognome" Type="Edm.String" MaxLength="50" sap:label="Cognome" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Nome" Type="Edm.String" MaxLength="50" sap:label="Nome" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Livello" Type="Edm.String" MaxLength="1" sap:label="Livello" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="ZTKT_LIST_CLI" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="cliente"/>
+                    <PropertyRef Name="ticket"/>
+                </Key>
+                <Property Name="cliente" Type="Edm.String" Nullable="false" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="oggetto" Type="Edm.String" MaxLength="200" sap:label="Oggetto" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="cc" Type="Edm.String" MaxLength="200" sap:label="CC Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDstato" Type="Edm.String" MaxLength="4" sap:label="ID Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="stato" Type="Edm.String" MaxLength="25" sap:label="Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="IDurgenza" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="IDUrgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="urgenza" Type="Edm.String" MaxLength="10" sap:label="Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ID_blocco" Type="Edm.String" MaxLength="1" sap:label="ID Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="blocco" Type="Edm.String" MaxLength="15" sap:label="Urgenza" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="data_apertura" Type="Edm.String" MaxLength="10" sap:label="Data Apertura" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="data_chiusura" Type="Edm.String" MaxLength="10" sap:label="Data Chiusura" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="email" Type="Edm.String" MaxLength="50" sap:label="Email Richiedente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="richiedente" Type="Edm.String" MaxLength="100" sap:label="Nome Richiedente" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="livello" Type="Edm.String" MaxLength="1" sap:label="Livello" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="rif_tkt" Type="Edm.String" MaxLength="20" sap:label="Riferimento" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZTKT_DETAIL_CLI" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="ticket"/>
+                    <PropertyRef Name="id_mail"/>
+                </Key>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="id_mail" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="ID Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="IDstato" Type="Edm.String" MaxLength="4" sap:label="ID Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="stato" Type="Edm.String" MaxLength="25" sap:label="Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="data_ricezione" Type="Edm.String" MaxLength="10" sap:label="Data Ricezione" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ora_ricezione" Type="Edm.String" MaxLength="8" sap:label="Ora Ricezione" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="mittente" Type="Edm.String" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="testoMail" Type="Edm.String" MaxLength="2147483" sap:label="Testo Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="allegati" Type="Edm.String" MaxLength="1" sap:label="Allegati" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="cliente" Type="Edm.String" MaxLength="25" sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="IDcategoria" Type="Edm.String" MaxLength="4" sap:label="ID Categoria" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="Email" Type="Edm.String" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="cc" Type="Edm.String" MaxLength="200" sap:label="CC Mail" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="destinatario" Type="Edm.String" MaxLength="50" sap:label="Desrinatario" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityType Name="ZCR" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="ticket"/>
+                    <PropertyRef Name="cr"/>
+                </Key>
+                <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="cr" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="CR" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="decrCr" Type="Edm.String" MaxLength="200" sap:label="Descrizione CR" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="owner" Type="Edm.String" MaxLength="50" sap:label="Indirizzo Email" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="data" Type="Edm.String" MaxLength="10" sap:label="Data Inserimento" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ora" Type="Edm.String" MaxLength="8" sap:label="Ora Ricezione" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="id" Type="Edm.String" MaxLength="10" sap:label="ID" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="dele" Type="Edm.String" MaxLength="1" sap:label="Elimina Riga" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+            </EntityType>
+            <EntityContainer Name="ZSYNTRA_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json">
+                <EntitySet Name="ZSTATUS_CLISet" EntityType="ZSYNTRA_SRV.ZSTATUS_CLI" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZURG_CLISet" EntityType="ZSYNTRA_SRV.ZURG_CLI" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZATTACHSet" EntityType="ZSYNTRA_SRV.ZATTACH" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZUPDATE_MAILSet" EntityType="ZSYNTRA_SRV.ZUPDATE_MAIL" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZLOGINSet" EntityType="ZSYNTRA_SRV.ZLOGIN" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZCATEGORIASet" EntityType="ZSYNTRA_SRV.ZCATEGORIA" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZTKT_LIST_TBLUSet" EntityType="ZSYNTRA_SRV.ZTKT_LIST_TBLU" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZTKT_LIST_AMSSet" EntityType="ZSYNTRA_SRV.ZTKT_LIST_AMS" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZCLIENTISet" EntityType="ZSYNTRA_SRV.ZCLIENTI" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZTKT_DETAIL_AMSSet" EntityType="ZSYNTRA_SRV.ZTKT_DETAIL_AMS" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZTIPO_ATTSet" EntityType="ZSYNTRA_SRV.ZTIPO_ATT" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZGRUPPOSet" EntityType="ZSYNTRA_SRV.ZGRUPPO" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZAMBITOSet" EntityType="ZSYNTRA_SRV.ZAMBITO" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZCONSULENTESet" EntityType="ZSYNTRA_SRV.ZCONSULENTE" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZRESET_PASSWORDSet" EntityType="ZSYNTRA_SRV.ZRESET_PASSWORD" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZBLOCCOSet" EntityType="ZSYNTRA_SRV.ZBLOCCO" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZEVO_DETAIL_AMSSet" EntityType="ZSYNTRA_SRV.ZEVO_DETAIL_AMS" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZEVO_LIST_AMSSet" EntityType="ZSYNTRA_SRV.ZEVO_LIST_AMS" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZMAIL_EVOSet" EntityType="ZSYNTRA_SRV.ZMAIL_EVO" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZLOGIN_CLISet" EntityType="ZSYNTRA_SRV.ZLOGIN_CLI" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZTKT_LIST_CLISet" EntityType="ZSYNTRA_SRV.ZTKT_LIST_CLI" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZTKT_DETAIL_CLISet" EntityType="ZSYNTRA_SRV.ZTKT_DETAIL_CLI" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ZCRSet" EntityType="ZSYNTRA_SRV.ZCR" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+            </EntityContainer>
+            <atom:link rel="self" href="https://virsapinftbq:8443/sap/opu/odata/sap/ZSYNTRA_SRV/$metadata" xmlns:atom="http://www.w3.org/2005/Atom"/>
+            <atom:link rel="latest-version" href="https://virsapinftbq:8443/sap/opu/odata/sap/ZSYNTRA_SRV/$metadata" xmlns:atom="http://www.w3.org/2005/Atom"/>
+        </Schema>
+    </edmx:DataServices>
+</edmx:Edmx>

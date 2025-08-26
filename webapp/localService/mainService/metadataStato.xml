@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?> 
+<edmx:Edmx Version="1.0"
+           xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx"
+           xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata"
+           xmlns:sap="http://www.sap.com/Protocols/SAPData"
+           xmlns:atom="http://www.w3.org/2005/Atom">
+
+  <edmx:DataServices m:DataServiceVersion="2.0">
+    <Schema Namespace="ZSYNTRA_STATO_SRV" xml:lang="it" sap:schema-version="1" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+
+      <EntityType Name="ZGRUPPO" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="gruppo" /> 
+        </Key>
+        <Property Name="gruppo" Type="Edm.String" Nullable="false" MaxLength="5"
+                  sap:label="Gruppo AMS" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+      </EntityType>
+
+      <EntityType Name="ZLIST_GENERALE" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="gruppo" /> 
+        </Key>
+        <Property Name="gruppo" Type="Edm.String" Nullable="false" MaxLength="5"
+                  sap:label="Gruppo" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="num_wip" Type="Edm.String" MaxLength="4"
+                  sap:label="Numero attività in corso" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="num_wait" Type="Edm.String" MaxLength="4"
+                  sap:label="Numero Attività in attesa" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="num_idle" Type="Edm.String" MaxLength="4"
+                  sap:label="Numero Idle" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+      </EntityType>
+
+      <EntityType Name="ZLIST_GRUPPO" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="email" /> 
+        </Key>
+        <Property Name="email" Type="Edm.String" Nullable="false" MaxLength="50"
+                  sap:label="E-mail" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="nome" Type="Edm.String" MaxLength="50"
+                  sap:label="Nome" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="cognome" Type="Edm.String" MaxLength="50"
+                  sap:label="Cognome" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="gruppo" Type="Edm.String" MaxLength="5"
+                  sap:label="Gruppo" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="num_wip" Type="Edm.String" MaxLength="4"
+                  sap:label="Numero attività in corso" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="num_wait" Type="Edm.String" MaxLength="4"
+                  sap:label="Numero Attività in attesa" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="idle" Type="Edm.String" MaxLength="1"
+                  sap:label="Idle" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+      </EntityType>
+
+      <EntityType Name="ZDET_PERSONA" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="ticket" /> 
+        </Key>
+        <Property Name="ticket" Type="Edm.String" Nullable="false" MaxLength="20"
+                  sap:label="Numero Ticket" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="email" Type="Edm.String" MaxLength="50"
+                  sap:label="E-mail" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="IDstato" Type="Edm.String" MaxLength="4"
+                  sap:label="ID Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="stato" Type="Edm.String" MaxLength="25"
+                  sap:label="Stato" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="data_aggiornamento" Type="Edm.String" MaxLength="10"
+                  sap:label="Data Aggiornamento" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+        <Property Name="cliente" Type="Edm.String" MaxLength="25"
+                  sap:label="Cliente" sap:creatable="false" sap:updatable="false" sap:sortable="false" /> 
+      </EntityType>
+
+      <EntityContainer Name="ZSYNTRA_STATO_SRV_Entities"
+                       m:IsDefaultEntityContainer="true"
+                       sap:supported-formats="atom json">
+        <EntitySet Name="ZGRUPPOSet" EntityType="ZSYNTRA_STATO_SRV.ZGRUPPO"
+                   sap:creatable="false" sap:updatable="false" sap:deletable="false"
+                   sap:pageable="false" sap:addressable="false" sap:content-version="1" /> 
+        <EntitySet Name="ZLIST_GENERALESet" EntityType="ZSYNTRA_STATO_SRV.ZLIST_GENERALE"
+                   sap:creatable="false" sap:updatable="false" sap:deletable="false"
+                   sap:pageable="false" sap:addressable="false" sap:content-version="1" /> 
+        <EntitySet Name="ZLIST_GRUPPOSet" EntityType="ZSYNTRA_STATO_SRV.ZLIST_GRUPPO"
+                   sap:creatable="false" sap:updatable="false" sap:deletable="false"
+                   sap:pageable="false" sap:addressable="false" sap:content-version="1" /> 
+        <EntitySet Name="ZDET_PERSONASet" EntityType="ZSYNTRA_STATO_SRV.ZDET_PERSONA"
+                   sap:creatable="false" sap:updatable="false" sap:deletable="false"
+                   sap:pageable="false" sap:addressable="false" sap:content-version="1" /> 
+      </EntityContainer>
+
+      <atom:link rel="self"
+                 href="http://saplxasetbluq:8000/sap/opu/odata/sap/ZSYNTRA_STATO_SRV/$metadata" />
+      <atom:link rel="latest-version"
+                 href="http://saplxasetbluq:8000/sap/opu/odata/sap/ZSYNTRA_STATO_SRV/$metadata" />
+
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
