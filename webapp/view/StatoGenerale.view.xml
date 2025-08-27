@@ -17,7 +17,7 @@
                             <SegmentedButtonItem key="FI" text="FI" />
                             <SegmentedButtonItem key="CO" text="CO" />
                             <SegmentedButtonItem key="MM/SD" text="MM/SD" />
-                            <SegmentedButtonItem key="TECHN" text="TECNICO" />
+                            <SegmentedButtonItem key="TECHN" text="TECN" />
                         </items>
                     </SegmentedButton>
 

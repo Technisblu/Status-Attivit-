@@ -4,19 +4,19 @@ sap.ui.define([
     "sap/m/MessageToast",
     "sap/ui/core/BusyIndicator",
     "sap/ui/model/json/JSONModel",
-    "statoattivita/controller/formatter"  // Import formatter
+    "statoattivita/controller/formatter",
 ], function (Controller, History, MessageToast, BusyIndicator, JSONModel, formatter) {
     "use strict";
 
     return Controller.extend("statoattivita.controller.StatoPersona", {
 
-        formatter: formatter, // Espongo il formatter alla view
+        formatter: formatter,
 
         onInit() {
             this._setServiceUrl();
 
-            // Modello UI per mostrare/nascondere i filtri
-            this.getView().setModel(new JSONModel({ showFields: false }), "UI");
+            // Modello UI per mostrare/nascondere filtri e ID chiusi
+            this.getView().setModel(new JSONModel({ showFields: false, showIDChiusi: false }), "UI");
 
             const oRouter = this.getOwnerComponent().getRouter();
             oRouter.getRoute("StatoPersona").attachPatternMatched(this._onObjectMatched, this);
@@ -25,48 +25,6 @@ sap.ui.define([
         _setServiceUrl() {
             let sUrl = this.getOwnerComponent().getManifestEntry("/sap.app/dataSources/statoServ/uri");
             this.sServiceUrl = sUrl.endsWith("/") ? sUrl.slice(0, -1) : sUrl;
-        },
-
-        _onObjectMatched(oEvent) {
-            this._showBusyIndicator();
-
-            const args = oEvent.getParameter("arguments") || {};
-
-            const sEmail = this._decodeParam(args.email);
-            const sNome = this._decodeParam(args.nome);
-            const sCognome = this._decodeParam(args.cognome);
-            const sNumPic = this._decodeParam(args.num_pic);
-            const sNumWait = this._decodeParam(args.num_wait);
-            const sNumWip =  this._decodeParam(args.num_wip);
-
-            this._currentEmail = sEmail; // Salvo per refresh
-
-            // Aggiorna modello UI
-const oUIModel = this.getView().getModel("UI");
-oUIModel.setProperty("/attivitaInfo", 
-    `In WIP: ${sNumWip}  | In attesa: ${sNumWait} | Da prendere in carico: ${sNumPic}`);
-
-
-            this._setPersonaModel(sNome, sCognome);
-
-            if (!sEmail) {
-                MessageToast.show("Parametro email non valido o mancante.");
-                this._hideBusyIndicator();
-                return;
-            }
-
-            Promise.all([
-                this._loadTableData(sEmail),
-                this._loadFiltroData(sEmail)
-            ]).then(() => {
-                const oMultiComboBox = this.byId("nomeSelectPersona");
-                const aSelectedKeys = oMultiComboBox
-                    ? oMultiComboBox.getSelectedItems().map(item => item.getKey())
-                    : [];
-                this._updateFilterButtonStatus(aSelectedKeys);
-            }).finally(() => {
-                this._hideBusyIndicator();
-            });
         },
 
         _decodeParam(param) {
@@ -78,126 +36,132 @@ oUIModel.setProperty("/attivitaInfo",
             this.getView().setModel(oModel, "NomePersona");
         },
 
-        _loadTableData(sEmail) {
-            const sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}'`;
-
-            return axios.get(sUri)
-                .then(response => {
-                    const results = response.data?.d?.results || [];
-                    this._originalTableData = { results };
-
-                    this.getView().setModel(new JSONModel({ results }), "DettaglioPersona");
-
-                    if (!results.length) {
-                        MessageToast.show("Nessun dato trovato per i filtri specificati.");
-                    }
-                })
-                .catch(error => {
-                    console.error("Errore caricamento dati Stato Persona", error);
-                    MessageToast.show("Errore nel caricamento dei dati.");
-                });
+        async _loadData(sEmail) {
+            const sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}' and IDstato ne 'CHIU'`;
+            try {
+                const response = await axios.get(sUri);
+                return response.data?.d?.results || [];
+            } catch (error) {
+                console.error("Errore caricamento dati", error);
+                MessageToast.show("Errore nel caricamento dei dati.");
+                return [];
+            }
         },
 
-        _loadFiltroData(sEmail) {
-            const sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}'`;
+        async _loadTableData(sEmail) {
+            const results = await this._loadData(sEmail);
+            this._originalTableData = { results };
+            this.getView().setModel(new JSONModel({ results }), "DettaglioPersona");
 
-            return axios.get(sUri)
-                .then(response => {
-                    const results = response.data?.d?.results || [];
-                    // Distillato elenco univoco clienti
-                    const clientiUnici = [...new Set(results.map(r => r.cliente))]
-                        .filter(c => !!c)
-                        .map(c => ({ cliente: c }));
-
-                    const oModel = new JSONModel({ results: clientiUnici });
-                    this.getView().setModel(oModel, "filtroData");
-                })
-                .catch(error => {
-                    console.error("Errore caricamento filtri cliente", error);
-                });
+            if (!results.length) {
+                MessageToast.show("Nessun dato trovato per i filtri specificati.");
+            }
         },
 
+        async _loadFiltroData(sEmail) {
+            const results = await this._loadData(sEmail);
+            const clientiUnici = [...new Set(results.map(r => r.cliente))]
+                .filter(c => !!c)
+                .map(c => ({ cliente: c }));
+            this.getView().setModel(new JSONModel({ results: clientiUnici }), "filtroData");
+        },
+
+        // --- Gestione toggle Filter Bar ---
         onToggleFilterBar() {
             const oUIModel = this.getView().getModel("UI");
-            const bCurrent = oUIModel.getProperty("/showFields");
-            const bNewState = !bCurrent;
-
-            oUIModel.setProperty("/showFields", bNewState);
-
-            const oButton = this.byId("idBottoneFiltriP");
-            if (oButton) {
-                oButton.setText(bNewState ? "Nascondi Filtri" : "Filtra");
-                oButton.setIcon(bNewState ? "sap-icon://collapse-group" : "sap-icon://filter");
-                oButton.setType(bNewState ? "Emphasized" : "Transparent");
-            }
+            oUIModel.setProperty("/showFields", !oUIModel.getProperty("/showFields"));
+            this._updateUIState();
         },
 
+        // --- Gestione toggle ID Chiusi ---
         OnToggleIDChiusi() {
             const oUIModel = this.getView().getModel("UI");
+            
 
-            const bNewState = !bCurrent;
+            oUIModel.setProperty("/showIDChiusi", !oUIModel.getProperty("/showIDChiusi"));
+            this._updateUIState();
 
-            const oButton = this.byId("ButtonTicketChiusi");
-            if (oButton) {
-                oButton.setText(bNewState ? "Nascondi ID Chiusi" : "Mostra ID Chiusi");
-                oButton.setIcon(bNewState ? "sap-icon://hide" : "sap-icon://show");
-                oButton.setType(bNewState ? "Emphasized" : "Transparent");
+            const bShowIDChiusi = oUIModel.getProperty("/showIDChiusi");
+
+            if (bShowIDChiusi){
+            //Chiamata con ID chiusi
             }
+            else{
+             //Chiamata senza ID chiusi   
+            };
         },
 
+        // --- Gestione filtri ---
         onFilterChange(oEvent) {
             const aSelectedKeys = oEvent.getSource().getSelectedItems().map(item => item.getKey());
-
-            if (!this._originalTableData) return;
-
-            const aFiltered = aSelectedKeys.length
-                ? this._originalTableData.results.filter(item => aSelectedKeys.includes(item.cliente))
-                : this._originalTableData.results;
-
+            const aFiltered = (this._originalTableData?.results || []).filter(item =>
+                aSelectedKeys.length ? aSelectedKeys.includes(item.cliente) : true
+            );
             this.getView().setModel(new JSONModel({ results: aFiltered }), "DettaglioPersona");
-
-            this._updateFilterButtonStatus(aSelectedKeys);
+            this._updateUIState();
         },
 
         onClearFilter() {
             const oMultiComboBox = this.byId("nomeSelectPersona");
-            if (oMultiComboBox) {
-                oMultiComboBox.removeAllSelectedItems();
-            }
+            if (oMultiComboBox) oMultiComboBox.removeAllSelectedItems();
 
             if (this._originalTableData) {
                 this.getView().setModel(new JSONModel({ results: this._originalTableData.results }), "DettaglioPersona");
             }
 
-            this._updateFilterButtonStatus([]);
-
+            this._updateUIState();
             MessageToast.show("Filtri rimossi con successo");
         },
 
-        onRefreshTable() {
+        async onRefreshTable() {
+            this._showBusyIndicator();
+            try {
+                await this._loadTableData(this._currentEmail);
+                await this._loadFiltroData(this._currentEmail);
+                this._updateUIState();
+            } catch (error) {
+                console.error("Errore aggiornamento tabella:", error);
+                MessageToast.show("Errore nel refresh dei dati.");
+            } finally {
+                this._hideBusyIndicator();
+            }
+        },
+
+        async _onObjectMatched(oEvent) {
             this._showBusyIndicator();
 
-            const sEmail = this._currentEmail;
+            const args = oEvent.getParameter("arguments") || {};
+            const sEmail = this._decodeParam(args.email);
+            const sNome = this._decodeParam(args.nome);
+            const sCognome = this._decodeParam(args.cognome);
+            const sNumPic = this._decodeParam(args.num_pic);
+            const sNumWait = this._decodeParam(args.num_wait);
+            const sNumWip =  this._decodeParam(args.num_wip);
 
-            Promise.all([
-                this._loadTableData(sEmail),
-                this._loadFiltroData(sEmail)
-            ]).then(() => {
-                const oMultiComboBox = this.byId("nomeSelectPersona");
-                const aSelectedKeys = oMultiComboBox
-                    ? oMultiComboBox.getSelectedItems().map(item => item.getKey())
-                    : [];
+            this._currentEmail = sEmail;
 
-                if (aSelectedKeys.length && this._originalTableData) {
-                    const aFiltered = this._originalTableData.results.filter(item =>
-                        aSelectedKeys.includes(item.cliente)
-                    );
-                    this.getView().setModel(new JSONModel({ results: aFiltered }), "DettaglioPersona");
-                }
-                this._updateFilterButtonStatus(aSelectedKeys);
-            }).finally(() => {
+            const oUIModel = this.getView().getModel("UI");
+            oUIModel.setProperty("/attivitaInfo", 
+                `In WIP: ${sNumWip}  | In attesa: ${sNumWait} | Da prendere in carico: ${sNumPic}`);
+
+            this._setPersonaModel(sNome, sCognome);
+
+            if (!sEmail) {
+                MessageToast.show("Parametro email non valido o mancante.");
                 this._hideBusyIndicator();
-            });
+                return;
+            }
+
+            try {
+                await this._loadTableData(sEmail);
+                await this._loadFiltroData(sEmail);
+                this._updateUIState();
+            } catch (error) {
+                console.error("Errore caricamento dati:", error);
+                MessageToast.show("Errore nel caricamento dei dati.");
+            } finally {
+                this._hideBusyIndicator();
+            }
         },
 
         onShowDetail(oEvent) {
@@ -206,12 +170,37 @@ oUIModel.setProperty("/attivitaInfo",
                 MessageToast.show("Dettaglio non disponibile");
                 return;
             }
-
             const oData = oContext.getObject();
             MessageToast.show(`Mostra dettagli per ticket ${oData.ticket}`);
         },
 
-        _updateFilterButtonStatus(aSelectedKeys) {
+        // --- Aggiorna stato di tutti i pulsanti ---
+        _updateUIState() {
+            const oUIModel = this.getView().getModel("UI");
+            const bShowFilters = oUIModel.getProperty("/showFields");
+            const bShowIDChiusi = oUIModel.getProperty("/showIDChiusi");
+
+            // Pulsante Filtri
+            const oFilterButton = this.byId("idBottoneFiltriP");
+            if (oFilterButton) {
+                oFilterButton.setText(bShowFilters ? "Nascondi Filtri" : "Filtra");
+                oFilterButton.setIcon(bShowFilters ? "sap-icon://collapse-group" : "sap-icon://filter");
+                oFilterButton.setType(bShowFilters ? "Emphasized" : "Transparent");
+            }
+
+            // Pulsante ID Chiusi
+            const oIDButton = this.byId("ButtonTicketChiusi");
+            if (oIDButton) {
+                oIDButton.setText(bShowIDChiusi ? "Nascondi ID Chiusi" : "Mostra ID Chiusi");
+                oIDButton.setIcon(bShowIDChiusi ? "sap-icon://hide" : "sap-icon://show");
+                oIDButton.setType(bShowIDChiusi ? "Emphasized" : "Transparent");
+            }
+
+            // Pulsante Rimuovi Filtri
+            const oMultiComboBox = this.byId("nomeSelectPersona");
+            const aSelectedKeys = oMultiComboBox
+                ? oMultiComboBox.getSelectedItems().map(item => item.getKey())
+                : [];
             const oRemoveButton = this.byId("idBottoneRimuoviFiltriP");
             if (oRemoveButton) {
                 oRemoveButton.setVisible(aSelectedKeys.length > 0);
@@ -225,5 +214,6 @@ oUIModel.setProperty("/attivitaInfo",
         _hideBusyIndicator() {
             BusyIndicator.hide();
         }
+
     });
 });
