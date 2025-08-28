@@ -36,15 +36,17 @@ sap.ui.define([
             this.getView().setModel(oModel, "NomePersona");
         },
 
-        async _loadData(sEmail,bShowIDChiusi) {
+        async _loadData(sEmail) {
             let sUri;
+            const oUIModel = this.getView().getModel("UI");
+            const bShowIDChiusi = oUIModel.getProperty("/showIDChiusi");
             if (bShowIDChiusi == true) {
- sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}' `;
+                sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}' `;
             }
-            else{
- sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}' and IDstato ne 'CHIU'`;
+            else {
+                sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}' and IDstato ne 'CHIU'`;
             };
-            
+
             try {
                 const response = await axios.get(sUri);
                 return response.data?.d?.results || [];
@@ -55,8 +57,8 @@ sap.ui.define([
             }
         },
 
-        async _loadTableData(sEmail,bShowIDChiusi) {
-            const results = await this._loadData(sEmail,bShowIDChiusi);
+        async _loadTableData(sEmail) {
+            const results = await this._loadData(sEmail);
             this._originalTableData = { results };
             this.getView().setModel(new JSONModel({ results }), "DettaglioPersona");
 
@@ -65,8 +67,8 @@ sap.ui.define([
             }
         },
 
-        async _loadFiltroData(sEmail,bShowIDChiusi) {
-            const results = await this._loadData(sEmail,bShowIDChiusi);
+        async _loadFiltroData(sEmail) {
+            const results = await this._loadData(sEmail);
             const clientiUnici = [...new Set(results.map(r => r.cliente))]
                 .filter(c => !!c)
                 .map(c => ({ cliente: c }));
@@ -83,17 +85,17 @@ sap.ui.define([
         // --- Gestione toggle ID Chiusi ---
         async OnToggleIDChiusi() {
             const oUIModel = this.getView().getModel("UI");
-            
+
 
 
             oUIModel.setProperty("/showIDChiusi", !oUIModel.getProperty("/showIDChiusi"));
 
-            const bShowIDChiusi = oUIModel.getProperty("/showIDChiusi");
+            //const bShowIDChiusi = oUIModel.getProperty("/showIDChiusi");
 
-             this._showBusyIndicator();
+            this._showBusyIndicator();
             try {
-                await this._loadTableData(this._currentEmail, bShowIDChiusi);
-                await this._loadFiltroData(this._currentEmail, bShowIDChiusi);
+                await this._loadTableData(this._currentEmail);
+                await this._loadFiltroData(this._currentEmail);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore aggiornamento tabella:", error);
@@ -102,7 +104,7 @@ sap.ui.define([
                 this._hideBusyIndicator();
             }
 
-            
+
         },
 
         // --- Gestione filtri ---
@@ -130,8 +132,8 @@ sap.ui.define([
         async onRefreshTable() {
             this._showBusyIndicator();
             try {
-                await this._loadTableData(this._currentEmail, false);
-                await this._loadFiltroData(this._currentEmail, false);
+                await this._loadTableData(this._currentEmail);
+                await this._loadFiltroData(this._currentEmail);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore aggiornamento tabella:", error);
@@ -150,12 +152,12 @@ sap.ui.define([
             const sCognome = this._decodeParam(args.cognome);
             const sNumPic = this._decodeParam(args.num_pic);
             const sNumWait = this._decodeParam(args.num_wait);
-            const sNumWip =  this._decodeParam(args.num_wip);
+            const sNumWip = this._decodeParam(args.num_wip);
 
             this._currentEmail = sEmail;
 
             const oUIModel = this.getView().getModel("UI");
-            oUIModel.setProperty("/attivitaInfo", 
+            oUIModel.setProperty("/attivitaInfo",
                 `In WIP: ${sNumWip}  | In attesa: ${sNumWait} | Da prendere in carico: ${sNumPic}`);
 
             this._setPersonaModel(sNome, sCognome);
@@ -167,8 +169,8 @@ sap.ui.define([
             }
 
             try {
-                await this._loadTableData(sEmail, false);
-                await this._loadFiltroData(sEmail, false);
+                await this._loadTableData(sEmail);
+                await this._loadFiltroData(sEmail);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore caricamento dati:", error);
