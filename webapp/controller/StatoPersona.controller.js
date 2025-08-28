@@ -36,8 +36,15 @@ sap.ui.define([
             this.getView().setModel(oModel, "NomePersona");
         },
 
-        async _loadData(sEmail) {
-            const sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}' and IDstato ne 'CHIU'`;
+        async _loadData(sEmail,bShowIDChiusi) {
+            let sUri;
+            if (bShowIDChiusi == true) {
+ sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}' `;
+            }
+            else{
+ sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}' and IDstato ne 'CHIU'`;
+            };
+            
             try {
                 const response = await axios.get(sUri);
                 return response.data?.d?.results || [];
@@ -48,8 +55,8 @@ sap.ui.define([
             }
         },
 
-        async _loadTableData(sEmail) {
-            const results = await this._loadData(sEmail);
+        async _loadTableData(sEmail,bShowIDChiusi) {
+            const results = await this._loadData(sEmail,bShowIDChiusi);
             this._originalTableData = { results };
             this.getView().setModel(new JSONModel({ results }), "DettaglioPersona");
 
@@ -58,8 +65,8 @@ sap.ui.define([
             }
         },
 
-        async _loadFiltroData(sEmail) {
-            const results = await this._loadData(sEmail);
+        async _loadFiltroData(sEmail,bShowIDChiusi) {
+            const results = await this._loadData(sEmail,bShowIDChiusi);
             const clientiUnici = [...new Set(results.map(r => r.cliente))]
                 .filter(c => !!c)
                 .map(c => ({ cliente: c }));
@@ -74,21 +81,28 @@ sap.ui.define([
         },
 
         // --- Gestione toggle ID Chiusi ---
-        OnToggleIDChiusi() {
+        async OnToggleIDChiusi() {
             const oUIModel = this.getView().getModel("UI");
             
 
+
             oUIModel.setProperty("/showIDChiusi", !oUIModel.getProperty("/showIDChiusi"));
-            this._updateUIState();
 
             const bShowIDChiusi = oUIModel.getProperty("/showIDChiusi");
 
-            if (bShowIDChiusi){
-            //Chiamata con ID chiusi
+             this._showBusyIndicator();
+            try {
+                await this._loadTableData(this._currentEmail, bShowIDChiusi);
+                await this._loadFiltroData(this._currentEmail, bShowIDChiusi);
+                this._updateUIState();
+            } catch (error) {
+                console.error("Errore aggiornamento tabella:", error);
+                MessageToast.show("Errore nel refresh dei dati.");
+            } finally {
+                this._hideBusyIndicator();
             }
-            else{
-             //Chiamata senza ID chiusi   
-            };
+
+            
         },
 
         // --- Gestione filtri ---
@@ -116,8 +130,8 @@ sap.ui.define([
         async onRefreshTable() {
             this._showBusyIndicator();
             try {
-                await this._loadTableData(this._currentEmail);
-                await this._loadFiltroData(this._currentEmail);
+                await this._loadTableData(this._currentEmail, false);
+                await this._loadFiltroData(this._currentEmail, false);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore aggiornamento tabella:", error);
@@ -153,8 +167,8 @@ sap.ui.define([
             }
 
             try {
-                await this._loadTableData(sEmail);
-                await this._loadFiltroData(sEmail);
+                await this._loadTableData(sEmail, false);
+                await this._loadFiltroData(sEmail, false);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore caricamento dati:", error);
