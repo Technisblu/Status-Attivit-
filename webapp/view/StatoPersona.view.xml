@@ -28,7 +28,6 @@
                             type="Transparent"
                             press="OnToggleIDChiusi"
                             tooltip="Mostra o nascondi ID Chiusi" />
-                        
 
                         <Button id="idBottoneFiltriP"
                             icon="sap-icon://filter"
@@ -62,11 +61,33 @@
                         <fb:filterGroupItems>
                             <fb:FilterGroupItem groupName="G1" name="cliente" label="Cliente" visibleInFilterBar="true">
                                 <fb:control>
-                                    <MultiComboBox id="nomeSelectPersona"
+                                    <MultiComboBox id="MulticomboRisorsa"
                                         width="30%"
                                         items="{filtroData>/results}"
-                                        selectionChange=".onFilterChange">
+                                        selectionChange=".onFilterGruppoChange">
                                         <core:Item key="{filtroData>cliente}" text="{filtroData>cliente}" />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+
+                            <fb:FilterGroupItem groupName="G1" name="ticket" label="Ticket" visibleInFilterBar="true">
+                                <fb:control>
+                                    <MultiComboBox id="MulticomboTicket"
+                                        width="30%"
+                                        items="{filtroTicket>/results}"
+                                        selectionChange=".onFilterTicketChange">
+                                        <core:Item key="{filtroTicket>ticket}" text="{filtroTicket>ticket}" />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+
+                            <fb:FilterGroupItem groupName="G1" name="stato" label="Stato" visibleInFilterBar="true">
+                                <fb:control>
+                                    <MultiComboBox id="MulticomboStato"
+                                        width="30%"
+                                        items="{filtroStato>/results}"
+                                        selectionChange=".onFilterStatoChange">
+                                        <core:Item key="{filtroStato>stato}" text="{filtroStato>stato}" />
                                     </MultiComboBox>
                                 </fb:control>
                             </fb:FilterGroupItem>
@@ -101,10 +122,10 @@
                                 <items>
                                     <ColumnListItem>
                                         <cells>
-                                         <Text text="{DettaglioPersona>cliente}" />
-                                         <Text text="{DettaglioPersona>ticket}" />
-                                         <Text text="{DettaglioPersona>oggetto}" />
-                                         <Text text="{DettaglioPersona>stato}" />
+                                            <Text text="{DettaglioPersona>cliente}" />
+                                            <Text text="{DettaglioPersona>ticket}" />
+                                            <Text text="{DettaglioPersona>oggetto}" />
+                                            <Text text="{DettaglioPersona>stato}" />
                                             <Text text="{ path: 'DettaglioPersona>data_aggiornamento', formatter: '.formatter.formatDate' }" />
                                             <Button 
                                                 icon="sap-icon://display" 

@@ -15,8 +15,10 @@ sap.ui.define([
         onInit() {
             this._setServiceUrl();
 
-            // Modello UI per mostrare/nascondere filtri e ID chiusi
-            this.getView().setModel(new JSONModel({ showFields: false, showIDChiusi: false }), "UI");
+            this.getView().setModel(new JSONModel({
+                showFields: false,
+                showIDChiusi: false
+            }), "UI");
 
             const oRouter = this.getOwnerComponent().getRouter();
             oRouter.getRoute("StatoPersona").attachPatternMatched(this._onObjectMatched, this);
@@ -40,12 +42,11 @@ sap.ui.define([
             let sUri;
             const oUIModel = this.getView().getModel("UI");
             const bShowIDChiusi = oUIModel.getProperty("/showIDChiusi");
-            if (bShowIDChiusi == true) {
-                sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}' `;
-            }
-            else {
+            if (bShowIDChiusi) {
+                sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}'`;
+            } else {
                 sUri = `${this.sServiceUrl}/ZDET_PERSONASet?$filter=email eq '${sEmail}' and IDstato ne 'CHIU'`;
-            };
+            }
 
             try {
                 const response = await axios.get(sUri);
@@ -75,27 +76,40 @@ sap.ui.define([
             this.getView().setModel(new JSONModel({ results: clientiUnici }), "filtroData");
         },
 
-        // --- Gestione toggle Filter Bar ---
+        async _loadTicketData(sEmail) {
+            const results = await this._loadData(sEmail);
+            const TicketUnici = [...new Set(results.map(r => r.ticket))]
+                .filter(c => !!c)
+                .map(c => ({ ticket: c }));
+            this.getView().setModel(new JSONModel({ results: TicketUnici }), "filtroTicket");
+        },
+
+        async _loadStatoData(sEmail) {
+            const results = await this._loadData(sEmail);
+            const statiUnici = [...new Set(results.map(r => r.stato))]
+                .filter(c => !!c)
+                .map(c => ({ stato: c }));
+            this.getView().setModel(new JSONModel({ results: statiUnici }), "filtroStato");
+        },
+
+        // --- Toggle FilterBar ---
         onToggleFilterBar() {
             const oUIModel = this.getView().getModel("UI");
             oUIModel.setProperty("/showFields", !oUIModel.getProperty("/showFields"));
             this._updateUIState();
         },
 
-        // --- Gestione toggle ID Chiusi ---
+        // --- Toggle ID Chiusi ---
         async OnToggleIDChiusi() {
             const oUIModel = this.getView().getModel("UI");
-
-
-
             oUIModel.setProperty("/showIDChiusi", !oUIModel.getProperty("/showIDChiusi"));
-
-            //const bShowIDChiusi = oUIModel.getProperty("/showIDChiusi");
 
             this._showBusyIndicator();
             try {
                 await this._loadTableData(this._currentEmail);
                 await this._loadFiltroData(this._currentEmail);
+                await this._loadTicketData(this._currentEmail);
+                await this._loadStatoData(this._currentEmail);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore aggiornamento tabella:", error);
@@ -103,37 +117,93 @@ sap.ui.define([
             } finally {
                 this._hideBusyIndicator();
             }
-
-
         },
 
-        // --- Gestione filtri ---
-        onFilterChange(oEvent) {
-            const aSelectedKeys = oEvent.getSource().getSelectedItems().map(item => item.getKey());
-            const aFiltered = (this._originalTableData?.results || []).filter(item =>
-                aSelectedKeys.length ? aSelectedKeys.includes(item.cliente) : true
-            );
-            this.getView().setModel(new JSONModel({ results: aFiltered }), "DettaglioPersona");
-            this._updateUIState();
+        // --- SEARCH ---
+        onSearch() {
+            this._showBusyIndicator();
+            try {
+                const oView = this.getView();
+                const aOriginal = this._originalTableData?.results || [];
+
+                if (!aOriginal.length) {
+                    MessageToast.show("Nessun dato disponibile per la ricerca.");
+                    return;
+                }
+
+                const oMultiCliente = this.byId("MulticomboRisorsa");
+                const oMultiTicket  = this.byId("MulticomboTicket");
+                const oMultiStato   = this.byId("MulticomboStato");
+
+                const aClienti = oMultiCliente ? oMultiCliente.getSelectedItems().map(i => i.getKey()) : [];
+                const aTickets = oMultiTicket  ? oMultiTicket.getSelectedItems().map(i => i.getKey()) : [];
+                const aStati   = oMultiStato   ? oMultiStato.getSelectedItems().map(i => i.getKey()) : [];
+
+                const aFiltered = aOriginal.filter(item => {
+                    const matchCliente = aClienti.length ? aClienti.includes(item.cliente) : true;
+                    const matchTicket  = aTickets.length ? aTickets.includes(item.ticket) : true;
+                    const matchStato   = aStati.length   ? aStati.includes(item.stato)   : true;
+                    return matchCliente && matchTicket && matchStato;
+                });
+
+                oView.setModel(new JSONModel({ results: aFiltered }), "DettaglioPersona");
+
+                const oRemoveButton = this.byId("idBottoneRimuoviFiltriP");
+                if (oRemoveButton) {
+                    oRemoveButton.setVisible(aClienti.length > 0 || aTickets.length > 0 || aStati.length > 0);
+                }
+
+                this._updateUIState();
+
+            } catch (err) {
+                console.error("Errore in onSearch:", err);
+                MessageToast.show("Errore durante la ricerca.");
+            } finally {
+                this._hideBusyIndicator();
+            }
+        },
+
+        // --- Filtri change ---
+        onFilterGruppoChange() { this.onSearch(); },
+        onFilterTicketChange() { this.onSearch(); },
+        onFilterStatoChange()  { this.onSearch(); },
+
+        // --- Clear Filters ---
+        _clearCombobox(multicomboId) {
+            const oMulti = this.byId(multicomboId);
+            if (!oMulti) return;
+            if (typeof oMulti.removeAllSelectedItems === "function") {
+                oMulti.removeAllSelectedItems();
+            }
+            if (typeof oMulti.setValue === "function") {
+                oMulti.setValue("");
+            }
         },
 
         onClearFilter() {
-            const oMultiComboBox = this.byId("nomeSelectPersona");
-            if (oMultiComboBox) oMultiComboBox.removeAllSelectedItems();
+            this._clearCombobox("MulticomboRisorsa");
+            this._clearCombobox("MulticomboTicket");
+            this._clearCombobox("MulticomboStato");
 
             if (this._originalTableData) {
                 this.getView().setModel(new JSONModel({ results: this._originalTableData.results }), "DettaglioPersona");
             }
 
+            const oRemoveButton = this.byId("idBottoneRimuoviFiltriP");
+            if (oRemoveButton) oRemoveButton.setVisible(false);
+
             this._updateUIState();
             MessageToast.show("Filtri rimossi con successo");
         },
 
+        // --- Refresh ---
         async onRefreshTable() {
             this._showBusyIndicator();
             try {
                 await this._loadTableData(this._currentEmail);
                 await this._loadFiltroData(this._currentEmail);
+                await this._loadTicketData(this._currentEmail);
+                await this._loadStatoData(this._currentEmail);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore aggiornamento tabella:", error);
@@ -143,6 +213,7 @@ sap.ui.define([
             }
         },
 
+        // --- Routing ---
         async _onObjectMatched(oEvent) {
             this._showBusyIndicator();
 
@@ -159,6 +230,7 @@ sap.ui.define([
             const oUIModel = this.getView().getModel("UI");
             oUIModel.setProperty("/attivitaInfo",
                 `In WIP: ${sNumWip}  | In attesa: ${sNumWait} | Da prendere in carico: ${sNumPic}`);
+            oUIModel.setProperty("/showIDChiusi", false);
 
             this._setPersonaModel(sNome, sCognome);
 
@@ -171,6 +243,8 @@ sap.ui.define([
             try {
                 await this._loadTableData(sEmail);
                 await this._loadFiltroData(sEmail);
+                await this._loadTicketData(sEmail);
+                await this._loadStatoData(sEmail);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore caricamento dati:", error);
@@ -190,13 +264,12 @@ sap.ui.define([
             MessageToast.show(`Mostra dettagli per ticket ${oData.ticket}`);
         },
 
-        // --- Aggiorna stato di tutti i pulsanti ---
+        // --- Aggiorna stato pulsanti ---
         _updateUIState() {
             const oUIModel = this.getView().getModel("UI");
             const bShowFilters = oUIModel.getProperty("/showFields");
             const bShowIDChiusi = oUIModel.getProperty("/showIDChiusi");
 
-            // Pulsante Filtri
             const oFilterButton = this.byId("idBottoneFiltriP");
             if (oFilterButton) {
                 oFilterButton.setText(bShowFilters ? "Nascondi Filtri" : "Filtra");
@@ -204,22 +277,11 @@ sap.ui.define([
                 oFilterButton.setType(bShowFilters ? "Emphasized" : "Transparent");
             }
 
-            // Pulsante ID Chiusi
             const oIDButton = this.byId("ButtonTicketChiusi");
             if (oIDButton) {
                 oIDButton.setText(bShowIDChiusi ? "Nascondi ID Chiusi" : "Mostra ID Chiusi");
                 oIDButton.setIcon(bShowIDChiusi ? "sap-icon://hide" : "sap-icon://show");
                 oIDButton.setType(bShowIDChiusi ? "Emphasized" : "Transparent");
-            }
-
-            // Pulsante Rimuovi Filtri
-            const oMultiComboBox = this.byId("nomeSelectPersona");
-            const aSelectedKeys = oMultiComboBox
-                ? oMultiComboBox.getSelectedItems().map(item => item.getKey())
-                : [];
-            const oRemoveButton = this.byId("idBottoneRimuoviFiltriP");
-            if (oRemoveButton) {
-                oRemoveButton.setVisible(aSelectedKeys.length > 0);
             }
         },
 
