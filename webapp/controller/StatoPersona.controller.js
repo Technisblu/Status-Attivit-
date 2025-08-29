@@ -68,27 +68,21 @@ sap.ui.define([
             }
         },
 
-        async _loadFiltroData(sEmail) {
-            const results = await this._loadData(sEmail);
-            const clientiUnici = [...new Set(results.map(r => r.cliente))]
+        // --- Update filters from table data ---
+        _updateFiltersFromTable(aFilteredData) {
+            const clientiUnici = [...new Set(aFilteredData.map(r => r.cliente))]
                 .filter(c => !!c)
                 .map(c => ({ cliente: c }));
+            const ticketsUnici = [...new Set(aFilteredData.map(r => r.ticket))]
+                .filter(t => !!t)
+                .map(t => ({ ticket: t }));
+            const statiUnici = [...new Set(aFilteredData.map(r => r.stato))]
+                .filter(s => !!s)
+                .map(s => ({ stato: s }));
+
+            // Aggiorna i modelli dei filtri
             this.getView().setModel(new JSONModel({ results: clientiUnici }), "filtroData");
-        },
-
-        async _loadTicketData(sEmail) {
-            const results = await this._loadData(sEmail);
-            const TicketUnici = [...new Set(results.map(r => r.ticket))]
-                .filter(c => !!c)
-                .map(c => ({ ticket: c }));
-            this.getView().setModel(new JSONModel({ results: TicketUnici }), "filtroTicket");
-        },
-
-        async _loadStatoData(sEmail) {
-            const results = await this._loadData(sEmail);
-            const statiUnici = [...new Set(results.map(r => r.stato))]
-                .filter(c => !!c)
-                .map(c => ({ stato: c }));
+            this.getView().setModel(new JSONModel({ results: ticketsUnici }), "filtroTicket");
             this.getView().setModel(new JSONModel({ results: statiUnici }), "filtroStato");
         },
 
@@ -107,9 +101,7 @@ sap.ui.define([
             this._showBusyIndicator();
             try {
                 await this._loadTableData(this._currentEmail);
-                await this._loadFiltroData(this._currentEmail);
-                await this._loadTicketData(this._currentEmail);
-                await this._loadStatoData(this._currentEmail);
+                this._updateFiltersFromTable(this._originalTableData.results);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore aggiornamento tabella:", error);
@@ -119,7 +111,7 @@ sap.ui.define([
             }
         },
 
-        // --- SEARCH ---
+        // --- SEARCH con aggiornamento dinamico dei filtri ---
         onSearch() {
             this._showBusyIndicator();
             try {
@@ -139,6 +131,7 @@ sap.ui.define([
                 const aTickets = oMultiTicket  ? oMultiTicket.getSelectedItems().map(i => i.getKey()) : [];
                 const aStati   = oMultiStato   ? oMultiStato.getSelectedItems().map(i => i.getKey()) : [];
 
+                // Filtra i dati della tabella
                 const aFiltered = aOriginal.filter(item => {
                     const matchCliente = aClienti.length ? aClienti.includes(item.cliente) : true;
                     const matchTicket  = aTickets.length ? aTickets.includes(item.ticket) : true;
@@ -146,7 +139,11 @@ sap.ui.define([
                     return matchCliente && matchTicket && matchStato;
                 });
 
+                // Aggiorna la tabella
                 oView.setModel(new JSONModel({ results: aFiltered }), "DettaglioPersona");
+
+                // Aggiorna i filtri basati sui dati filtrati
+                this._updateFiltersFromTable(aFiltered);
 
                 const oRemoveButton = this.byId("idBottoneRimuoviFiltriP");
                 if (oRemoveButton) {
@@ -187,6 +184,7 @@ sap.ui.define([
 
             if (this._originalTableData) {
                 this.getView().setModel(new JSONModel({ results: this._originalTableData.results }), "DettaglioPersona");
+                this._updateFiltersFromTable(this._originalTableData.results);
             }
 
             const oRemoveButton = this.byId("idBottoneRimuoviFiltriP");
@@ -200,10 +198,13 @@ sap.ui.define([
         async onRefreshTable() {
             this._showBusyIndicator();
             try {
+                this.onClearFilter();
+
+                const oUIModel = this.getView().getModel("UI");
+                oUIModel.setProperty("/showFields", false);
+
                 await this._loadTableData(this._currentEmail);
-                await this._loadFiltroData(this._currentEmail);
-                await this._loadTicketData(this._currentEmail);
-                await this._loadStatoData(this._currentEmail);
+                this._updateFiltersFromTable(this._originalTableData.results);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore aggiornamento tabella:", error);
@@ -242,9 +243,7 @@ sap.ui.define([
 
             try {
                 await this._loadTableData(sEmail);
-                await this._loadFiltroData(sEmail);
-                await this._loadTicketData(sEmail);
-                await this._loadStatoData(sEmail);
+                this._updateFiltersFromTable(this._originalTableData.results);
                 this._updateUIState();
             } catch (error) {
                 console.error("Errore caricamento dati:", error);
