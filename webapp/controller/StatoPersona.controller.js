@@ -68,7 +68,6 @@ sap.ui.define([
             }
         },
 
-        // --- Update filters from table data ---
         _updateFiltersFromTable(aFilteredData) {
             const clientiUnici = [...new Set(aFilteredData.map(r => r.cliente))]
                 .filter(c => !!c)
@@ -80,20 +79,17 @@ sap.ui.define([
                 .filter(s => !!s)
                 .map(s => ({ stato: s }));
 
-            // Aggiorna i modelli dei filtri
             this.getView().setModel(new JSONModel({ results: clientiUnici }), "filtroData");
             this.getView().setModel(new JSONModel({ results: ticketsUnici }), "filtroTicket");
             this.getView().setModel(new JSONModel({ results: statiUnici }), "filtroStato");
         },
 
-        // --- Toggle FilterBar ---
         onToggleFilterBar() {
             const oUIModel = this.getView().getModel("UI");
             oUIModel.setProperty("/showFields", !oUIModel.getProperty("/showFields"));
             this._updateUIState();
         },
 
-        // --- Toggle ID Chiusi ---
         async OnToggleIDChiusi() {
             const oUIModel = this.getView().getModel("UI");
             oUIModel.setProperty("/showIDChiusi", !oUIModel.getProperty("/showIDChiusi"));
@@ -111,7 +107,6 @@ sap.ui.define([
             }
         },
 
-        // --- SEARCH con aggiornamento dinamico dei filtri ---
         onSearch() {
             this._showBusyIndicator();
             try {
@@ -131,7 +126,6 @@ sap.ui.define([
                 const aTickets = oMultiTicket  ? oMultiTicket.getSelectedItems().map(i => i.getKey()) : [];
                 const aStati   = oMultiStato   ? oMultiStato.getSelectedItems().map(i => i.getKey()) : [];
 
-                // Filtra i dati della tabella
                 const aFiltered = aOriginal.filter(item => {
                     const matchCliente = aClienti.length ? aClienti.includes(item.cliente) : true;
                     const matchTicket  = aTickets.length ? aTickets.includes(item.ticket) : true;
@@ -139,10 +133,7 @@ sap.ui.define([
                     return matchCliente && matchTicket && matchStato;
                 });
 
-                // Aggiorna la tabella
                 oView.setModel(new JSONModel({ results: aFiltered }), "DettaglioPersona");
-
-                // Aggiorna i filtri basati sui dati filtrati
                 this._updateFiltersFromTable(aFiltered);
 
                 const oRemoveButton = this.byId("idBottoneRimuoviFiltriP");
@@ -160,21 +151,15 @@ sap.ui.define([
             }
         },
 
-        // --- Filtri change ---
         onFilterGruppoChange() { this.onSearch(); },
         onFilterTicketChange() { this.onSearch(); },
         onFilterStatoChange()  { this.onSearch(); },
 
-        // --- Clear Filters ---
         _clearCombobox(multicomboId) {
             const oMulti = this.byId(multicomboId);
             if (!oMulti) return;
-            if (typeof oMulti.removeAllSelectedItems === "function") {
-                oMulti.removeAllSelectedItems();
-            }
-            if (typeof oMulti.setValue === "function") {
-                oMulti.setValue("");
-            }
+            if (typeof oMulti.removeAllSelectedItems === "function") oMulti.removeAllSelectedItems();
+            if (typeof oMulti.setValue === "function") oMulti.setValue("");
         },
 
         onClearFilter() {
@@ -191,10 +176,9 @@ sap.ui.define([
             if (oRemoveButton) oRemoveButton.setVisible(false);
 
             this._updateUIState();
-            MessageToast.show("Filtri rimossi con successo");
+            console.log("Filtri rimossi con successo");
         },
 
-        // --- Refresh ---
         async onRefreshTable() {
             this._showBusyIndicator();
             try {
@@ -202,6 +186,7 @@ sap.ui.define([
 
                 const oUIModel = this.getView().getModel("UI");
                 oUIModel.setProperty("/showFields", false);
+                oUIModel.setProperty("/showIDChiusi",false);
 
                 await this._loadTableData(this._currentEmail);
                 this._updateFiltersFromTable(this._originalTableData.results);
@@ -214,7 +199,6 @@ sap.ui.define([
             }
         },
 
-        // --- Routing ---
         async _onObjectMatched(oEvent) {
             this._showBusyIndicator();
 
@@ -232,6 +216,9 @@ sap.ui.define([
             oUIModel.setProperty("/attivitaInfo",
                 `In WIP: ${sNumWip}  | In attesa: ${sNumWait} | Da prendere in carico: ${sNumPic}`);
             oUIModel.setProperty("/showIDChiusi", false);
+            oUIModel.setProperty("/showFields", false); // NASCONDE la FilterBar
+
+            this.onClearFilter(); // RIPULISCE i filtri
 
             this._setPersonaModel(sNome, sCognome);
 
@@ -263,7 +250,6 @@ sap.ui.define([
             MessageToast.show(`Mostra dettagli per ticket ${oData.ticket}`);
         },
 
-        // --- Aggiorna stato pulsanti ---
         _updateUIState() {
             const oUIModel = this.getView().getModel("UI");
             const bShowFilters = oUIModel.getProperty("/showFields");
