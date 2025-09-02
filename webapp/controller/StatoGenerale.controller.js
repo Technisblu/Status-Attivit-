@@ -8,8 +8,10 @@ sap.ui.define([
 
     return Controller.extend("statoattivita.controller.StatoGenerale", {
 
-        onInit() {
-            this._selectedGroup = "FI";
+        onInit: async function () {
+
+            this._setServiceUrl();
+            await this._loadGruppoUtenza();
 
             this.getView().setModel(new JSONModel({
                 showFields: false,
@@ -24,6 +26,7 @@ sap.ui.define([
             if (this.sServiceUrl.endsWith("/")) {
                 this.sServiceUrl = this.sServiceUrl.slice(0, -1);
             }
+            var oSegmentedButton = this.byId("mySegmentedButton");
 
             this._loadData(this._selectedGroup);
         },
@@ -39,12 +42,63 @@ sap.ui.define([
             oUIModel.setProperty("/filterButtonType", bShow ? "Emphasized" : "Transparent");
         },
 
+        _setServiceUrl() {
+            let sUrl = this.getOwnerComponent().getManifestEntry("/sap.app/dataSources/statoServ/uri");
+            this.sServiceUrl = sUrl.endsWith("/") ? sUrl.slice(0, -1) : sUrl;
+        },
+
+        async _loadGruppoUtenza() {
+            var oUserModel = this.getOwnerComponent().getModel("user");
+            var sEmail = oUserModel.getProperty("/email");
+            let sUri;
+            sUri = `${this.sServiceUrl}/ZGRUPPOSet?$filter=email eq '${sEmail}'`;
+            try {
+                const response = await axios.get(sUri);
+                const aResults = response.data?.d?.results || [];
+
+                if (aResults.length > 0) {
+                    // Supponiamo che il servizio ritorni il campo "gruppo"
+                    const sGruppoUtente = aResults[0].gruppo;
+
+                    // Salvo il gruppo per usi futuri
+                    this._selectedGroup = sGruppoUtente;
+
+                    this.byId("SegmentedButton").setSelectedKey(this._selectedGroup);
+                    this._showOnlyButton(this._selectedGroup, sEmail);
+                }
+
+                return aResults;
+            } catch (error) {
+                console.error("Errore Caricamento Gruppo Utenza", error);
+                MessageToast.show("Errore caricamento dati.");
+            } finally {
+            }
+        },
+        _showOnlyButton(sKeyToShow, email) {
+            if(email !== "alessia.matera@technisblu.it" ){
+            // Recupera il SegmentedButton
+            var oSegmentedButton = this.byId("SegmentedButton");
+
+            // Itera su tutti gli items
+            oSegmentedButton.getItems().forEach(function (oItem) {
+                if (oItem.getKey() === sKeyToShow) {
+                    oItem.setVisible(true);  // mostra quello scelto
+                } else {
+                    oItem.setVisible(false); // nasconde gli altri
+                }
+            
+            });
+
+            // Imposta anche la selezione sul pulsante visibile
+            oSegmentedButton.setSelectedKey(sKeyToShow);
+            }
+        },
+
         /**
          * Carica dati principali e FilterBar
          */
         _loadData(sGruppo) {
             this._setBusy(true);
-
             this._fetchData(sGruppo)
                 .then(results => {
                     this._originalTableData = { results };
@@ -83,7 +137,6 @@ sap.ui.define([
                 key: `${item.nome}|${item.cognome}`,
                 display: `${item.nome} ${item.cognome}`
             }));
-
             this.getView().setModel(new JSONModel({ results: filteredResults }), "personaDataModel");
 
             if (!filteredResults.length) {
@@ -153,11 +206,14 @@ sap.ui.define([
         onShowDetail(oEvent) {
             const oButton = oEvent.getSource();
             const oContext = oButton.getBindingContext("ListaGruppo");
+
             if (!oContext) {
                 MessageToast.show("Dettaglio non disponibile");
                 return;
             }
+
             const oData = oContext.getObject();
+
             this.getOwnerComponent().getRouter().navTo("StatoPersona", {
                 email: encodeURIComponent(oData.email || ""),
                 nome: encodeURIComponent(oData.nome || ""),
@@ -171,6 +227,5 @@ sap.ui.define([
         _setBusy(bFlag) {
             this.getView().getModel("UI").setProperty("/busy", bFlag);
         }
-
     });
 });

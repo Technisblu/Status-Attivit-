@@ -105,7 +105,6 @@
                                 alternateRowColors="true"
                                 autoPopinMode="true"
                                 contextualWidth="Auto"
-                                growing="true"
                                 growingScrollToLoad="true"
                                 items="{path: 'DettaglioPersona>/results'}"
                                 updateFinished="onTableUpdateFinished">

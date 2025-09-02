@@ -31,7 +31,7 @@ sap.ui.define([
 
         // Caso: sviluppo locale (fallback)
         if (!email) {
-            email = "simone.battilocchi@technisblu.it"; // <-- imposta qui l'email di test
+            email = "alessia.matera@technisblu.it"; // <-- imposta qui l'email di test
             console.warn("Usando email mock:", email);
         }
 

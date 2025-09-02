@@ -12,12 +12,12 @@
             <VBox width="100%">
 
                 <OverflowToolbar>
-                    <SegmentedButton selectionChange="onTableSwitch" selectedKey="FI">
+                    <SegmentedButton id="SegmentedButton" selectionChange="onTableSwitch" selectedKey="FI" >
                         <items>
-                            <SegmentedButtonItem key="FI" text="FI" />
-                            <SegmentedButtonItem key="CO" text="CO" />
-                            <SegmentedButtonItem key="MM/SD" text="MM/SD" />
-                            <SegmentedButtonItem key="TECHN" text="TECN" />
+                            <SegmentedButtonItem id="FI" key="FI" text="FI" width="70px"/>
+                            <SegmentedButtonItem id="CO" key="CO" text="CO" width="70px"/>
+                            <SegmentedButtonItem id="MMSD" key="MM/SD" text="MM/SD" width="70px"/>
+                            <SegmentedButtonItem id="TECHN" key="TECHN" text="TECN" width="70px"/>
                         </items>
                     </SegmentedButton>
 
@@ -75,7 +75,6 @@
                     alternateRowColors="true"
                     autoPopinMode="true"
                     contextualWidth="Auto"
-                    growing="true"
                     growingScrollToLoad="true"
                     items="{path: 'ListaGruppo>/results'}"
                     updateFinished="onTableUpdateFinished"
