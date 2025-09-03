@@ -59,7 +59,7 @@ sap.ui.define([
                 if (aResults.length > 0) {
                     // Supponiamo che il servizio ritorni il campo "gruppo"
                     const sGruppoUtente = aResults[0].gruppo;
-
+                    this._pm = aResults[0].pm;
                     // Salvo il gruppo per usi futuri
                     this._selectedGroup = sGruppoUtente;
 
@@ -75,7 +75,7 @@ sap.ui.define([
             }
         },
         _showOnlyButton(sKeyToShow, email) {
-            if(email !== "alessia.matera@technisblu.it" ){
+            if(email !== "alessia.matera@technisblu.it" && this._pm !== "X"){
             // Recupera il SegmentedButton
             var oSegmentedButton = this.byId("SegmentedButton");
 
