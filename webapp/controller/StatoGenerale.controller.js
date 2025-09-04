@@ -75,6 +75,7 @@ sap.ui.define([
         /* =========================================================== */
 
         _initUIModel() {
+            this.byId("SegmentedButton").setVisible(false);
             const oUIModel = new JSONModel({
                 showFields: false,
                 showRemoveFilterButton: false,
@@ -128,14 +129,18 @@ sap.ui.define([
         },
 
         _filterSegmentedButtonItems(sKeyToShow, email) {
+            const oPage = this._byId("page");
             if (email !== "alessia.matera@technisblu.it" && this._pm !== "X") {
                 const oSegmentedButton = this._byId("SegmentedButton");
 
-                oSegmentedButton.getItems().forEach(oItem => {
-                    oItem.setVisible(oItem.getKey() === sKeyToShow);
-                });
-
                 oSegmentedButton.setSelectedKey(sKeyToShow);
+                this.byId("SegmentedButton").setVisible(false); 
+                
+               oPage.setTitle("Stato Gruppo" +' '+ sKeyToShow);
+            }
+            else {
+                this.byId("SegmentedButton").setVisible(true);
+                oPage.setTitle("Stato Gruppo");
             }
         },
 
@@ -206,7 +211,7 @@ sap.ui.define([
         _setBusy(bFlag) {
             this._setUIProperty("/busy", bFlag);
         },
-        
+
         /* =========================================================== */
         /* Shortcuts (alias per ridurre boilerplate)                   */
         /* =========================================================== */
