@@ -1,1 +1,10 @@
 /* Enter your custom styles here */
+
+/* Rende grassetto solo la label che punta al MultiComboBox personaSelect */
+.sapMLabel[for$="--personaSelect-inner" ], /*MultiComboBox Risorsa Stato Generale*/
+.sapMLabel[for$="--MulticomboRisorsa-inner" ], /*MultiComboBox Cliente Stato Persona*/
+.sapMLabel[for$="--MulticomboTicket-inner" ], /*MultiComboBox Ticket Stato Persona*/
+.sapMLabel[for$="--MulticomboStato-inner" ] /*MultiComboBox Stato Stato Persona*/
+{
+   font-weight: 900 !important; /* extra bold */
+}
